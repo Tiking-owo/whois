@@ -1757,11 +1757,11 @@
         }
 
         function detectDefaultLang() {
-            const nav = (navigator.language || 'zh-CN').toLowerCase();
+            const nav = (navigator.language || (navigator.languages && navigator.languages[0]) || 'en').toLowerCase();
+            if (nav.startsWith('zh')) return 'zh-CN';
             if (nav.startsWith('ja')) return 'ja';
             if (nav.startsWith('ko')) return 'ko';
-            if (nav.startsWith('en')) return 'en';
-            return 'zh-CN';
+            return 'en';
         }
 
         function applyLanguage(lang) {
