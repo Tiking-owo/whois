@@ -22,12 +22,16 @@
             if (!themeAllowed && rawConsent) {
                 try { themeAllowed = !!JSON.parse(rawConsent).theme; } catch (e) {}
             }
-            var theme = themeAllowed ? readCookie('whois_theme') : null;
-            if (!theme) {
-                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            var themeMode = themeAllowed ? readCookie('whois_theme') : null;
+            if (themeMode !== 'light' && themeMode !== 'dark') {
+                themeMode = 'auto';
             }
-            document.documentElement.setAttribute('data-theme', theme);
-            document.documentElement.style.backgroundColor = theme === 'dark' ? '#0c0c0e' : '#f7f7f5';
+            var resolved = themeMode === 'auto'
+                ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+                : themeMode;
+            document.documentElement.setAttribute('data-theme', resolved);
+            document.documentElement.setAttribute('data-theme-mode', themeMode);
+            document.documentElement.style.backgroundColor = resolved === 'dark' ? '#0c0c0e' : '#f7f7f5';
         })();
     </script>
     <link rel="stylesheet" href="./bootstrap-icons.css">
@@ -1532,7 +1536,10 @@
                 secStatus: '域名状态',
                 secDns: 'DNS 服务器',
                 noStatus: '无状态信息',
-                noDns: '无 DNS 服务器信息'
+                noDns: '无 DNS 服务器信息',
+                themeAuto: '主题：跟随系统（点击切换）',
+                themeLight: '主题：浅色（点击切换）',
+                themeDark: '主题：深色（点击切换）'
             },
             'en': {
                 pageTitle: 'Whois Domain Lookup',
@@ -1603,7 +1610,10 @@
                 secStatus: 'Domain Status',
                 secDns: 'Name Servers',
                 noStatus: 'No status available',
-                noDns: 'No name servers available'
+                noDns: 'No name servers available',
+                themeAuto: 'Theme: Auto (click to switch)',
+                themeLight: 'Theme: Light (click to switch)',
+                themeDark: 'Theme: Dark (click to switch)'
             },
             'ja': {
                 pageTitle: 'Whois ドメイン情報検索',
@@ -1674,7 +1684,10 @@
                 secStatus: 'ドメイン状態',
                 secDns: 'DNS サーバー',
                 noStatus: 'ステータス情報なし',
-                noDns: 'DNS サーバー情報なし'
+                noDns: 'DNS サーバー情報なし',
+                themeAuto: 'テーマ：自動（クリックで切替）',
+                themeLight: 'テーマ：ライト（クリックで切替）',
+                themeDark: 'テーマ：ダーク（クリックで切替）'
             },
             'ko': {
                 pageTitle: 'Whois 도메인 정보 조회',
@@ -1745,7 +1758,10 @@
                 secStatus: '도메인 상태',
                 secDns: 'DNS 서버',
                 noStatus: '상태 정보 없음',
-                noDns: 'DNS 서버 정보 없음'
+                noDns: 'DNS 서버 정보 없음',
+                themeAuto: '테마: 자동 (클릭하여 전환)',
+                themeLight: '테마: 라이트 (클릭하여 전환)',
+                themeDark: '테마: 다크 (클릭하여 전환)'
             }
         };
 
@@ -1787,6 +1803,7 @@
                 ? `<i class="bi bi-chevron-up"></i><span>${t('rawHide')}</span>`
                 : `<i class="bi bi-code-slash"></i><span>${t('rawShow')}</span>`;
             copyRawBtn.innerHTML = `<i class="bi bi-clipboard"></i><span>${t('copyRaw')}</span>`;
+            updateThemeButtonMeta();
 
             renderQuickBar();
             if (lastResultData) {
@@ -1925,8 +1942,7 @@
                     setCookie('whois_cookie_consent', JSON.stringify({ theme: themeAllowed, lang: langAllowed, history: historyAllowed }), 31536000);
                     try { sessionStorage.removeItem('whois_cookie_consent'); } catch {}
                     if (themeAllowed) {
-                        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
-                        setCookie('whois_theme', currentTheme, 31536000);
+                        setCookie('whois_theme', currentThemeMode, 31536000);
                     } else {
                         deleteCookie('whois_theme');
                     }
@@ -1967,18 +1983,44 @@
             modalDeclineAllBtn.addEventListener('click', () => applyConsent(false, false, false));
         }
 
-        // 主题初始化与切换
-        function initTheme() {
-            const saved = hasThemeConsent() ? getCookie('whois_theme') : null;
-            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const theme = saved || (prefersDark ? 'dark' : 'light');
-            applyTheme(theme);
+        // 主题初始化与切换（默认自动跟随浏览器/系统）
+        let currentThemeMode = 'auto';
+        const colorSchemeQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+        function resolveTheme(mode) {
+            if (mode === 'light' || mode === 'dark') return mode;
+            return colorSchemeQuery && colorSchemeQuery.matches ? 'dark' : 'light';
         }
 
-        function applyTheme(theme) {
-            document.documentElement.setAttribute('data-theme', theme);
-            document.documentElement.style.backgroundColor = theme === 'dark' ? '#0c0c0e' : '#f7f7f5';
-            themeToggle.innerHTML = theme === 'dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon"></i>';
+        function updateThemeButtonMeta() {
+            const labelKey = currentThemeMode === 'light' ? 'themeLight' : (currentThemeMode === 'dark' ? 'themeDark' : 'themeAuto');
+            const label = t(labelKey);
+            themeToggle.setAttribute('title', label);
+            themeToggle.setAttribute('aria-label', label);
+        }
+
+        function initTheme() {
+            const saved = hasThemeConsent() ? getCookie('whois_theme') : null;
+            const mode = (saved === 'light' || saved === 'dark' || saved === 'auto') ? saved : 'auto';
+            applyThemeMode(mode);
+            if (colorSchemeQuery && colorSchemeQuery.addEventListener) {
+                colorSchemeQuery.addEventListener('change', () => {
+                    if (currentThemeMode === 'auto') {
+                        applyThemeMode('auto');
+                    }
+                });
+            }
+        }
+
+        function applyThemeMode(mode) {
+            currentThemeMode = (mode === 'light' || mode === 'dark') ? mode : 'auto';
+            const resolved = resolveTheme(currentThemeMode);
+            document.documentElement.setAttribute('data-theme', resolved);
+            document.documentElement.setAttribute('data-theme-mode', currentThemeMode);
+            document.documentElement.style.backgroundColor = resolved === 'dark' ? '#0c0c0e' : '#f7f7f5';
+            const iconClass = currentThemeMode === 'light' ? 'bi-sun' : (currentThemeMode === 'dark' ? 'bi-moon' : 'bi-circle-half');
+            themeToggle.innerHTML = `<i class="bi ${iconClass}"></i>`;
+            updateThemeButtonMeta();
         }
 
         // 最近查询历史（Cookie 保存，最多 5 条）
@@ -2048,12 +2090,12 @@
             });
 
             themeToggle.addEventListener('click', () => {
-                const current = document.documentElement.getAttribute('data-theme');
-                const next = current === 'dark' ? 'light' : 'dark';
+                const order = ['auto', 'light', 'dark'];
+                const next = order[(order.indexOf(currentThemeMode) + 1) % order.length];
                 if (hasThemeConsent()) {
                     setCookie('whois_theme', next, 31536000);
                 }
-                applyTheme(next);
+                applyThemeMode(next);
             });
 
             mobileMenuBtn.addEventListener('click', () => {
