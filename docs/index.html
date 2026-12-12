@@ -51,6 +51,8 @@
             --btn-primary-bg: #141413;
             --btn-primary-text: #ffffff;
             --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+            --scrollbar-thumb: #71717a;
+            --scrollbar-thumb-hover: #52525b;
             --radius: 10px;
             --radius-sm: 6px;
             --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -76,6 +78,8 @@
             --btn-primary-bg: #f4f4f5;
             --btn-primary-text: #0c0c0e;
             --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --scrollbar-thumb: #6b6b76;
+            --scrollbar-thumb-hover: #8a8a96;
         }
 
         *, *::before, *::after {
@@ -90,6 +94,31 @@
         html {
             scrollbar-gutter: stable;
             background-color: var(--bg-page);
+            scrollbar-width: thin;
+            scrollbar-color: var(--scrollbar-thumb) transparent;
+        }
+
+        /* 自定义细滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background-color: var(--scrollbar-thumb);
+            border-radius: 999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: var(--scrollbar-thumb-hover);
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
         }
 
         body {
@@ -570,6 +599,16 @@
             line-height: 1.65;
             color: #e4e4e7;
             overflow-x: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #5a5a66 transparent;
+        }
+
+        pre.code-body::-webkit-scrollbar-thumb {
+            background-color: #5a5a66;
+        }
+
+        pre.code-body::-webkit-scrollbar-thumb:hover {
+            background-color: #787886;
         }
 
         .json-key { color: #93c5fd; }
