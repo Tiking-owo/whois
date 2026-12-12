@@ -5,6 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="shortcut icon" href="https://tk.ap.bclcraft.com/Tiking/web/blog/favicon.ico">
     <title>Whois 域名信息查询</title>
+    <script>
+        (function () {
+            function readCookie(name) {
+                var prefix = encodeURIComponent(name) + '=';
+                var parts = document.cookie ? document.cookie.split('; ') : [];
+                for (var i = 0; i < parts.length; i++) {
+                    if (parts[i].indexOf(prefix) === 0) {
+                        return decodeURIComponent(parts[i].slice(prefix.length));
+                    }
+                }
+                return null;
+            }
+            var rawConsent = readCookie('whois_cookie_consent');
+            var themeAllowed = rawConsent === 'accepted';
+            if (!themeAllowed && rawConsent) {
+                try { themeAllowed = !!JSON.parse(rawConsent).theme; } catch (e) {}
+            }
+            var theme = themeAllowed ? readCookie('whois_theme') : null;
+            if (!theme) {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.style.backgroundColor = theme === 'dark' ? '#0c0c0e' : '#f7f7f5';
+        })();
+    </script>
     <link rel="stylesheet" href="./bootstrap-icons.css">
     <style>
         :root {
@@ -72,6 +97,7 @@
 
         html {
             scrollbar-gutter: stable;
+            background-color: var(--bg-page);
         }
 
         body {
@@ -82,6 +108,9 @@
             display: flex;
             flex-direction: column;
             -webkit-font-smoothing: antialiased;
+        }
+
+        body.theme-ready {
             transition: background-color 0.2s ease, color 0.2s ease;
         }
 
@@ -1919,6 +1948,7 @@
 
         function applyTheme(theme) {
             document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.style.backgroundColor = theme === 'dark' ? '#0c0c0e' : '#f7f7f5';
             themeToggle.innerHTML = theme === 'dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon"></i>';
         }
 
@@ -1961,6 +1991,7 @@
             initTheme();
             renderQuickBar();
             initCookieBanner();
+            requestAnimationFrame(() => document.body.classList.add('theme-ready'));
 
             langTrigger.addEventListener('click', (e) => {
                 e.stopPropagation();
