@@ -3,251 +3,1125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="https://tk.ap.bclcraft.com/Tiking/web/blog/favicon.ico">
     <title>WHOIS 查询 API 文档</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="../bootstrap-icons.css">
     <style>
         :root {
-            --bg-main: #f8f9fa;
-            --bg-sidebar: #ffffff;
-            --bg-code: #0f172a;
-            --text-primary: #1e293b;
-            --text-muted: #64748b;
-            --accent-color: #4361ee;
+            --bg-page: #f7f7f5;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f1ee;
+            --bg-code: #141417;
+            --border-color: #e4e4e0;
+            --border-strong: #d0d0ca;
+            --text-primary: #141413;
+            --text-secondary: #575753;
+            --text-muted: #8a8a84;
+            --accent: #1d4ed8;
+            --accent-soft: rgba(29, 78, 216, 0.08);
+            --success: #059669;
+            --success-soft: rgba(5, 150, 105, 0.1);
+            --danger: #dc2626;
+            --danger-soft: rgba(220, 38, 38, 0.08);
+            --btn-primary-bg: #141413;
+            --btn-primary-text: #ffffff;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+            --radius: 10px;
+            --radius-sm: 6px;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
         }
+
+        [data-theme="dark"] {
+            --bg-page: #0c0c0e;
+            --bg-surface: #141417;
+            --bg-subtle: #1c1c21;
+            --bg-code: #09090b;
+            --border-color: #27272d;
+            --border-strong: #3a3a44;
+            --text-primary: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent: #60a5fa;
+            --accent-soft: rgba(96, 165, 250, 0.12);
+            --success: #34d399;
+            --success-soft: rgba(52, 211, 153, 0.12);
+            --danger: #f87171;
+            --danger-soft: rgba(248, 113, 113, 0.12);
+            --btn-primary-bg: #f4f4f5;
+            --btn-primary-text: #0c0c0e;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        html {
+            scrollbar-gutter: stable;
+        }
+
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background-color: var(--bg-main);
+            font-family: var(--font-sans);
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.55;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 顶部导航 */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            height: 56px;
+            flex-shrink: 0;
+            background-color: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .topbar-inner {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-mark {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            background-color: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-link {
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            transition: background-color 0.15s ease, color 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-link:hover {
+            background-color: var(--bg-subtle);
             color: var(--text-primary);
         }
-        /* 导航栏样式 */
-        .navbar {
-            background-color: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
+
+        .nav-link.active {
+            background-color: var(--bg-subtle);
+            color: var(--text-primary);
+            font-weight: 500;
+            box-shadow: var(--shadow-sm);
         }
-        .navbar-brand {
-            font-weight: 700;
-            color: var(--accent-color);
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            margin-left: 6px;
         }
-        /* 代码块样式 */
-        pre {
-            background-color: var(--bg-code);
-            color: #38bdf8;
-            padding: 1.25rem;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            overflow-x: auto;
-            border: 1px solid #1e293b;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+
+        .icon-btn:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
         }
-        .json-key { color: #f472b6; }
-        .json-value { color: #34d399; }
-        .json-number { color: #fbbf24; }
-        .json-boolean { color: #a78bfa; }
-        
-        .method-badge {
-            background-color: #e0e7ff;
-            color: var(--accent-color);
-            font-weight: 600;
-            padding: 0.2rem 0.6rem;
+
+        .lang-dropdown {
+            position: relative;
+            margin-left: 6px;
+        }
+
+        .lang-trigger {
+            height: 32px;
+            padding: 0 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .lang-trigger:hover,
+        .lang-dropdown.open .lang-trigger {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+            background-color: var(--bg-subtle);
+        }
+
+        .lang-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 120px;
+            padding: 4px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+            z-index: 80;
+        }
+
+        .lang-dropdown.open .lang-menu {
+            display: flex;
+        }
+
+        .lang-option {
+            width: 100%;
+            text-align: left;
+            padding: 7px 10px;
+            border: none;
             border-radius: 4px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background-color 0.12s ease, color 0.12s ease;
+        }
+
+        .lang-option:hover {
+            background-color: var(--bg-subtle);
+            color: var(--text-primary);
+        }
+
+        .lang-option.active {
+            background-color: var(--bg-subtle);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+        }
+
+        /* 主布局 */
+        .main-content {
+            flex: 1 0 auto;
+            padding: 40px 0 64px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            letter-spacing: 0.02em;
+        }
+
+        .page-title {
+            font-size: clamp(1.6rem, 2.8vw, 2rem);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin: 0 0 8px;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .docs-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* 卡片与表格 */
+        .panel {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .panel-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-body {
+            padding: 18px 20px;
+        }
+
+        .endpoint-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .endpoint-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .method-badge {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background-color: var(--accent-soft);
+            color: var(--accent);
+            letter-spacing: 0.03em;
+        }
+
+        .endpoint-url {
+            font-family: var(--font-mono);
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            padding: 5px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        .endpoint-note {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 表格 */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
             font-size: 0.85rem;
         }
-        .param-table th {
-            background-color: #f1f5f9;
+
+        th {
+            text-align: left;
+            padding: 10px 16px;
+            font-size: 0.76rem;
+            font-weight: 600;
             color: var(--text-muted);
+            background-color: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 11px 16px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: top;
+            color: var(--text-secondary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        code.inline {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        code.inline.required {
+            color: var(--danger);
+            background-color: var(--danger-soft);
+            border-color: transparent;
             font-weight: 600;
         }
-        .card {
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+
+        .badge-req {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background-color: var(--danger-soft);
+            color: var(--danger);
+            white-space: nowrap;
+        }
+
+        .badge-opt {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 500;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background-color: var(--bg-subtle);
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .type-text {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* 右侧粘性代码区 */
+        .sticky-aside {
+            position: sticky;
+            top: 76px;
+        }
+
+        .code-panel {
+            background-color: var(--bg-code);
+            border: 1px solid #27272d;
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .code-header {
+            padding: 10px 16px;
+            background-color: #1c1c21;
+            border-bottom: 1px solid #27272d;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .code-label {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: #a1a1aa;
+            font-weight: 600;
+        }
+
+        .code-copy-btn {
+            padding: 3px 9px;
+            border-radius: 4px;
+            border: 1px solid #3a3a44;
+            background-color: transparent;
+            color: #d4d4d8;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .code-copy-btn:hover {
+            background-color: #27272d;
+            color: #ffffff;
+        }
+
+        pre.code-body {
+            margin: 0;
+            padding: 16px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.65;
+            color: #e4e4e7;
+            overflow-x: auto;
+        }
+
+        .json-key { color: #93c5fd; }
+        .json-value { color: #6ee7b7; }
+        .json-number { color: #fcd34d; }
+        .json-boolean { color: #c4b5fd; }
+
+        /* 页脚 */
+        .footer {
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+            padding: 20px 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .footer-beian {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-beian a:hover {
+            color: var(--text-primary);
+            text-decoration: underline;
+        }
+
+        /* Cookie 授权弹窗（右下角浮层） */
+        .cookie-banner {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 100;
+            width: min(410px, calc(100vw - 32px));
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
+            padding: 16px 18px;
+            display: none;
+        }
+
+        .cookie-banner-inner {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 0;
+            max-width: none;
+        }
+
+        .cookie-banner-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        .cookie-banner-info i {
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .cookie-banner-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .cookie-btn {
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-subtle);
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .cookie-btn:hover {
+            background-color: var(--border-color);
+        }
+
+        .cookie-btn-primary {
+            background-color: var(--btn-primary-bg);
+            color: var(--btn-primary-text);
+            border-color: var(--btn-primary-bg);
+        }
+
+        .cookie-btn-primary:hover {
+            opacity: 0.88;
+        }
+
+        .footer-manage-cookie {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .footer-manage-cookie:hover {
+            color: var(--text-primary);
+            text-decoration: underline;
+        }
+
+        /* Cookie 管理弹窗 */
+        .cookie-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background-color: rgba(0, 0, 0, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .cookie-modal {
+            width: 100%;
+            max-width: 460px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .cookie-modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .cookie-modal-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .cookie-modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            font-size: 1rem;
+        }
+
+        .cookie-modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .cookie-modal-body {
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .cookie-option {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 12px;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+        }
+
+        .cookie-option-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .cookie-option-desc {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .cookie-switch {
+            position: relative;
+            width: 38px;
+            height: 22px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .cookie-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .cookie-slider {
+            position: absolute;
+            inset: 0;
+            background-color: var(--border-strong);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .cookie-slider::before {
+            content: "";
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            left: 3px;
+            top: 3px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            transition: transform 0.2s ease;
+        }
+
+        .cookie-switch input:checked + .cookie-slider {
+            background-color: var(--accent);
+        }
+
+        .cookie-switch input:checked + .cookie-slider::before {
+            transform: translateX(16px);
+        }
+
+        .cookie-switch input:disabled + .cookie-slider {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .cookie-modal-footer {
+            padding: 14px 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .cookie-banner-inner {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+            .cookie-banner-actions {
+                justify-content: flex-end;
+                flex-wrap: wrap;
+            }
+        }
+
+        .beian-icon {
+            width: 14px;
+            height: 14px;
+            vertical-align: -2px;
+            margin-right: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links-desktop {
+                display: none;
+            }
+            .nav-links-desktop.open {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                position: absolute;
+                top: 56px;
+                left: 0;
+                right: 0;
+                background-color: var(--bg-surface);
+                border-bottom: 1px solid var(--border-color);
+                padding: 10px 20px;
+            }
+            .mobile-menu-btn {
+                display: inline-flex;
+            }
+        }
+
+        @media (max-width: 960px) {
+            .docs-layout {
+                grid-template-columns: 1fr;
+            }
+            .sticky-aside {
+                position: static;
+            }
         }
     </style>
 </head>
 <body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a class="brand" href="../">
+                <span class="brand-mark">W</span>
+                <span data-i18n="brand">Whois 查询</span>
+            </a>
 
-    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
-        <div class="container">
-            <a class="navbar-brand" href="#"><i class="bi bi-terminal-fill me-2"></i>Tiking Whois API</a>
-            <span class="navbar-text ms-auto text-muted"><i class="bi bi-github me-1"><a class="hover-text" style='text-decoration: none;
-color: #333;' href="https://github.com/Tiking-owo/Whois-PHP-API/"></i>源码</a></span>
+            <div style="display: flex; align-items: center;">
+                <nav class="nav-group nav-links-desktop" id="navMenu">
+                    <a class="nav-link" href="../"><i class="bi bi-house-door"></i><span data-i18n="navHome">首页</span></a>
+                    <a class="nav-link" href="https://github.com/Tiking-owo/whois" target="_blank" rel="noopener"><i class="bi bi-github"></i><span data-i18n="navSource">源码</span></a>
+                    <a class="nav-link active" href="./"><i class="bi bi-file-text"></i><span data-i18n="navDocs">API 文档</span></a>
+                    <a class="nav-link" href="mailto:tiking@skyfurry.cn"><i class="bi bi-envelope"></i><span data-i18n="navContact">联系</span></a>
+                </nav>
+                <div class="lang-dropdown" id="langDropdown">
+                    <button class="lang-trigger" id="langTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+                        <i class="bi bi-translate"></i>
+                        <span id="langCurrentLabel">中文</span>
+                        <i class="bi bi-chevron-down" style="font-size: 0.65rem; opacity: 0.75;"></i>
+                    </button>
+                    <div class="lang-menu" id="langMenu" role="listbox">
+                        <button class="lang-option active" type="button" data-lang="zh-CN"><span>中文</span></button>
+                        <button class="lang-option" type="button" data-lang="en"><span>English</span></button>
+                        <button class="lang-option" type="button" data-lang="ja"><span>日本語</span></button>
+                        <button class="lang-option" type="button" data-lang="ko"><span>한국어</span></button>
+                    </div>
+                </div>
+                <button class="icon-btn" id="themeToggle" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">
+                    <i class="bi bi-moon"></i>
+                </button>
+                <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" title="菜单" aria-label="展开菜单">
+                    <i class="bi bi-list"></i>
+                </button>
+            </div>
         </div>
-    </nav>
+    </header>
 
-    <div class="container my-5">
-        <div class="row g-5">
-            
-            <div class="col-lg-7">
-                <div class="mb-4">
-                    <h1 class="fw-bold mb-2">WHOIS 域名信息查询 API</h1>
-                    <p class="text-muted fs-5">数据来源于公开Whois信息，仅供参考</p>
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <div class="eyebrow">
+                    <i class="bi bi-braces"></i>
+                    <span>REST API REFERENCE · V1</span>
                 </div>
-
-                <div class="card mb-4 p-4">
-                    <h5 class="fw-bold mb-3">接口基本信息</h5>
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="method-badge me-3">GET</span>
-                        <code class="fs-6 text-dark" id="api-url">https://api.tiking.top/whois/v1/</code>
-                        <button class="btn btn-sm btn-link text-muted ms-2" onclick="copyUrl()"><i class="bi bi-clipboard"></i></button>
-                    </div>
-                    <small class="text-muted"><i class="bi bi-shield-check me-1"></i>支持跨域请求 (CORS)、返回格式统一为标准嵌套 JSON 格式。</small>
-                </div>
-
-                <div class="mb-4">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-arrow-right-circle-fill text-primary me-2"></i>请求参数 (Query)</h5>
-                    <div class="table-responsive">
-                        <table class="table param-table align-middle card">
-                            <thead>
-                                <tr>
-                                    <th>参数名</th>
-                                    <th>类型</th>
-                                    <th>必填</th>
-                                    <th>默认值</th>
-                                    <th>示例描述</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><code class="text-danger fw-bold">domain</code></td>
-                                    <td>String</td>
-                                    <td><span class="badge bg-danger">是</span></td>
-                                    <td>-</td>
-                                    <td>需要查询的完整域名（例如：<code>example.com</code>）</td>
-                                </tr>
-                                <tr>
-                                    <td><code>raw</code></td>
-                                    <td>Integer</td>
-                                    <td><span class="badge bg-secondary">否</span></td>
-                                    <td>0</td>
-                                    <td>是否返回 WHOIS 完整原始文本。<code>1</code>=返回，<code>0</code>=隐藏原始文本。</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="mb-4">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>返回响应核心字段说明</h5>
-                    <div class="table-responsive">
-                        <table class="table param-table align-middle card">
-                            <thead>
-                                <tr>
-                                    <th>一级节点</th>
-                                    <th>二级节点</th>
-                                    <th>类型</th>
-                                    <th>说明描述</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><code>status</code></td>
-                                    <td>-</td>
-                                    <td>Int</td>
-                                    <td>请求状态码：<code>1</code> 表示查询成功，<code>0</code> 表示输入有误或查询失败。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>error</code></td>
-                                    <td>-</td>
-                                    <td>String</td>
-                                    <td>当 status 为 0 时返回，提示具体的失败信息。</td>
-                                </tr>
-                                <tr>
-                                    <td rowspan="4"><code>data</code></td>
-                                    <td><code>domain</code></td>
-                                    <td>String</td>
-                                    <td>查询的完整域名。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>domain_suffix</code></td>
-                                    <td>String</td>
-                                    <td>域名的顶级后缀（如 <code>com</code>、<code>cn</code>）。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>is_available</code></td>
-                                    <td>Int</td>
-                                    <td>域名是否可注册：<code>1</code>=可以注册（未被占用），<code>0</code>=已被注册。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>raw</code></td>
-                                    <td>String</td>
-                                    <td>WHOIS 原始数据文本（多行字符串）。</td>
-                                </tr>
-                                <tr>
-                                    <td rowspan="11"><code>data ➔ info</code></td>
-                                    <td><code>registrar_name</code></td>
-                                    <td>String</td>
-                                    <td>域名当前的所属注册商名称。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>registrant_name</code></td>
-                                    <td>String</td>
-                                    <td>注册人姓名（如果未公开隐私保护则为空）。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>registrant_email</code></td>
-                                    <td>String</td>
-                                    <td>注册人邮箱（如果未公开隐私保护则为空）。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>whois_server</code></td>
-                                    <td>String</td>
-                                    <td>提供 WHOIS 原始信息的顶级服务器地址。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>creation_time</code></td>
-                                    <td>String</td>
-                                    <td>标准格式化域名创建时间（如：<code>1995-08-14 00:00:00</code>）。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>expiration_time</code></td>
-                                    <td>String</td>
-                                    <td>标准格式化域名到期时间（如：<code>2027-08-13 00:00:00</code>）。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>creation_days</code></td>
-                                    <td>Int</td>
-                                    <td>该域名至今已经成功注册并持续的总天数。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>valid_days</code></td>
-                                    <td>Int</td>
-                                    <td>距离域名到期所持有的剩余有效天数。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>is_expire</code></td>
-                                    <td>Int</td>
-                                    <td>域名当前是否已过期：<code>1</code>=已过期，<code>0</code>=未过期。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>domain_status</code></td>
-                                    <td>Array</td>
-                                    <td>域名当前的状态字符串数组集合（如：<code>["clientDeleteProhibited"]</code>）。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>name_server</code></td>
-                                    <td>Array</td>
-                                    <td>该域名正在权威生效中的 DNS 服务器列表数组。</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                <h1 class="page-title" data-i18n="docTitle">WHOIS 域名信息查询 API</h1>
+                <p class="page-subtitle" data-i18n="docSubtitle">数据来源于公开 Whois 信息，仅供参考。支持跨域请求 (CORS)，统一返回标准嵌套 JSON。</p>
             </div>
 
-            <div class="col-lg-5">
-                <div class="sticky-top" style="top: 90px; z-index: 10;">
-                    
-                    <div class="mb-4">
-                        <h6 class="fw-bold text-uppercase tracking-wider text-muted mb-2">测试调用示例</h6>
-                        <div class="bg-dark text-white p-3 rounded-3 font-monospace small position-relative">
-                            curl "https://api.tiking.top/whois/v1/?domain=example.com"
+            <div class="docs-layout">
+                <div>
+                    <section class="panel">
+                        <div class="panel-header">
+                            <h2 class="panel-title"><i class="bi bi-hdd-network"></i><span data-i18n="secEndpoint">接口基本信息</span></h2>
                         </div>
+                        <div class="panel-body">
+                            <div class="endpoint-box">
+                                <div class="endpoint-left">
+                                    <span class="method-badge">GET</span>
+                                    <code class="endpoint-url" id="api-url">https://api.tiking.top/whois/v1/</code>
+                                </div>
+                                <button class="copy-btn" type="button" data-copy="https://api.tiking.top/whois/v1/">
+                                    <i class="bi bi-clipboard"></i>
+                                    <span data-i18n="copyUrl">复制地址</span>
+                                </button>
+                            </div>
+                            <div class="endpoint-note">
+                                <i class="bi bi-shield-check"></i>
+                                <span data-i18n="endpointNote">支持 HTTPS 与跨域调用 (CORS)，可直接用于前端或服务端集成。</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <div class="panel-header">
+                            <h2 class="panel-title"><i class="bi bi-arrow-right-circle"></i><span data-i18n="secParams">请求参数 (Query)</span></h2>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="thParam">参数名</th>
+                                        <th data-i18n="thType">类型</th>
+                                        <th data-i18n="thRequired">必填</th>
+                                        <th data-i18n="thDefault">默认值</th>
+                                        <th data-i18n="thDesc">说明</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code class="inline required">domain</code></td>
+                                        <td><span class="type-text">String</span></td>
+                                        <td><span class="badge-req" data-i18n="badgeReq">必填</span></td>
+                                        <td>-</td>
+                                        <td data-i18n="paramDomainDesc">需要查询的完整域名（例如：<code class="inline">example.com</code>，支持国际化/中文域名自动转 Punycode）</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">raw</code></td>
+                                        <td><span class="type-text">Integer</span></td>
+                                        <td><span class="badge-opt" data-i18n="badgeOpt">可选</span></td>
+                                        <td><code class="inline">1</code></td>
+                                        <td data-i18n="paramRawDesc">是否返回 WHOIS 完整原始文本。<code class="inline">1</code>=返回（默认），<code class="inline">0</code>=隐藏。</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <div class="panel-header">
+                            <h2 class="panel-title"><i class="bi bi-diagram-3"></i><span data-i18n="secFields">返回响应核心字段说明</span></h2>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="thNode1">一级节点</th>
+                                        <th data-i18n="thNode2">二级节点</th>
+                                        <th data-i18n="thType">类型</th>
+                                        <th data-i18n="thDesc">说明描述</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code class="inline">status</code></td>
+                                        <td>-</td>
+                                        <td><span class="type-text">Int</span></td>
+                                        <td data-i18n="fStatus">请求状态码：<code class="inline">1</code> 查询成功，<code class="inline">0</code> 输入有误或查询失败。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">error</code></td>
+                                        <td>-</td>
+                                        <td><span class="type-text">String</span></td>
+                                        <td data-i18n="fError">当 <code class="inline">status</code> 为 <code class="inline">0</code> 时返回，提示具体失败原因。</td>
+                                    </tr>
+                                    <tr>
+                                        <td rowspan="4"><code class="inline">data</code></td>
+                                        <td><code class="inline">domain</code></td>
+                                        <td><span class="type-text">String</span></td>
+                                        <td data-i18n="fDomain">查询的完整域名。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">domain_suffix</code></td>
+                                        <td><span class="type-text">String</span></td>
+                                        <td data-i18n="fSuffix">域名的顶级后缀（如 <code class="inline">com</code>、<code class="inline">cn</code>）。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">is_available</code></td>
+                                        <td><span class="type-text">Int</span></td>
+                                        <td data-i18n="fAvailable">是否可注册：<code class="inline">1</code>=可注册，<code class="inline">0</code>=已被注册。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">raw</code></td>
+                                        <td><span class="type-text">String</span></td>
+                                        <td data-i18n="fRaw">WHOIS 原始数据文本（多行字符串）。</td>
+                                    </tr>
+                                    <tr>
+                                        <td rowspan="11"><code class="inline">data.info</code></td>
+                                        <td><code class="inline">registrar_name</code></td>
+                                        <td><span class="type-text">String</span></td>
+                                        <td data-i18n="fRegistrar">域名当前的所属注册商名称。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">registrant_name</code></td>
+                                        <td><span class="type-text">String</span></td>
+                                        <td data-i18n="fRegistrant">注册人姓名（若开启隐私保护则为空）。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">registrant_email</code></td>
+                                        <td><span class="type-text">String</span></td>
+                                        <td data-i18n="fEmail">注册人邮箱（若开启隐私保护则为空）。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">whois_server</code></td>
+                                        <td><span class="type-text">String</span></td>
+                                        <td data-i18n="fServer">提供 WHOIS 原始信息的顶级服务器地址。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">creation_time</code></td>
+                                        <td><span class="type-text">String</span></td>
+                                        <td data-i18n="fCreation">标准格式化域名创建时间（如：<code class="inline">1995-08-14 00:00:00</code>）。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">expiration_time</code></td>
+                                        <td><span class="type-text">String</span></td>
+                                        <td data-i18n="fExpiration">标准格式化域名到期时间（如：<code class="inline">2027-08-13 00:00:00</code>）。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">creation_days</code></td>
+                                        <td><span class="type-text">Int</span></td>
+                                        <td data-i18n="fCreationDays">该域名至今已经注册并持续的总天数。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">valid_days</code></td>
+                                        <td><span class="type-text">Int</span></td>
+                                        <td data-i18n="fValidDays">距离域名到期所持有的剩余有效天数。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">is_expire</code></td>
+                                        <td><span class="type-text">Int</span></td>
+                                        <td data-i18n="fExpire">当前是否已过期：<code class="inline">1</code>=已过期，<code class="inline">0</code>=未过期。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">domain_status</code></td>
+                                        <td><span class="type-text">Array</span></td>
+                                        <td data-i18n="fDomStatus">域名当前的状态字符串数组集合。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">name_server</code></td>
+                                        <td><span class="type-text">Array</span></td>
+                                        <td data-i18n="fNs">域名正在权威生效中的 DNS 服务器列表数组。</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <div class="panel-header">
+                            <h2 class="panel-title"><i class="bi bi-activity"></i><span data-i18n="secHttp">HTTP 状态码与缓存限流说明</span></h2>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="thCode">状态码</th>
+                                        <th data-i18n="thTrigger">触发条件</th>
+                                        <th data-i18n="thDesc">说明</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code class="inline">200</code></td>
+                                        <td data-i18n="http200Cond">查询成功 / 命中缓存</td>
+                                        <td data-i18n="http200Desc">同域名结果默认缓存 <strong>300 秒</strong>，命中缓存直接返回且不消耗限流配额。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">400</code></td>
+                                        <td data-i18n="http400Cond">缺少或格式错误</td>
+                                        <td data-i18n="http400Desc">请求头含 <code class="inline">Accept: application/json</code> 且缺少/无效域名时返回 JSON 错误；浏览器直接无参访问将 302 跳转至文档页。</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code class="inline">429</code></td>
+                                        <td data-i18n="http429Cond">请求过于频繁</td>
+                                        <td data-i18n="http429Desc">未命中缓存的查询每 IP 限制 <strong>2 秒/次</strong>，超限返回 <code class="inline">status: 0</code>。</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="sticky-aside">
+                    <div class="code-panel">
+                        <div class="code-header">
+                            <span class="code-label" data-i18n="curlTitle">CURL 调用示例</span>
+                            <button class="code-copy-btn" type="button" data-copy='curl "https://api.tiking.top/whois/v1/?domain=example.com"'>
+                                <i class="bi bi-clipboard"></i>
+                                <span data-i18n="copyShort">复制</span>
+                            </button>
+                        </div>
+                        <pre class="code-body"><code>curl "https://api.tiking.top/whois/v1/?domain=example.com"</code></pre>
                     </div>
 
-                    <div>
-                        <h6 class="fw-bold text-uppercase tracking-wider text-muted mb-2">成功响应 JSON 示例 (200 OK)</h6>
-<pre><code id="json-block">{
+                    <div class="code-panel">
+                        <div class="code-header">
+                            <span class="code-label" data-i18n="jsonTitle">成功响应 JSON 示例 (200 OK)</span>
+                            <button class="code-copy-btn" type="button" id="copyJsonBtn">
+                                <i class="bi bi-clipboard"></i>
+                                <span data-i18n="copyShort">复制</span>
+                            </button>
+                        </div>
+                        <pre class="code-body"><code id="json-block">{
   <span class="json-key">"status"</span>: <span class="json-number">1</span>,
   <span class="json-key">"data"</span>: {
     <span class="json-key">"domain"</span>: <span class="json-value">"example.com"</span>,
@@ -276,29 +1150,634 @@ color: #333;' href="https://github.com/Tiking-owo/Whois-PHP-API/"></i>源码</a>
   }
 }</code></pre>
                     </div>
-                </div>
+                </aside>
             </div>
-
         </div>
-    </div>
+    </main>
 
-    <footer class="py-4 mt-auto border-top bg-white">
-        <div class="container text-center text-muted small">
-        <p>
-                    <a class="hover-text" style='text-decoration: none;
-color: #333;' href="https://beian.miit.gov.cn/">浙ICP备2025165329号-1</a> | 
-                    <img style="display: inline; width: 18px; padding-top: 2px; margin-bottom: 4px;" src="https://beian.mps.gov.cn/img/logo01.dd7ff50e.png">
-                    <a class="hover-text" style='text-decoration: none;
-color: #333;' href="https://beian.mps.gov.cn/#/query/webSearch?code=33018302001855">浙公网安备33018302001855号</a></p>
-            &copy; 2026 皪澄_Tiking
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>
+                <span data-i18n="footerDisclaimer">数据来源于公开 Whois 信息，仅供参考 · &copy; 2026 皪澄_Tiking</span>
+            </div>
+            <div class="footer-beian">
+                <button class="footer-manage-cookie" id="footerManageCookieBtn" type="button" data-i18n="manageCookies">管理 Cookie</button>
+                <span>·</span>
+                <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">浙ICP备2025165329号-1</a>
+                <span>·</span>
+                <a href="https://beian.mps.gov.cn/#/query/webSearch?code=33018302001855" target="_blank" rel="noopener">
+                    <img class="beian-icon" src="https://beian.mps.gov.cn/img/logo01.dd7ff50e.png" alt="">浙公网安备33018302001855号
+                </a>
+            </div>
         </div>
     </footer>
 
+    <div class="cookie-banner cc-window cookie-consent" id="cookieBanner" role="dialog" aria-label="Cookie Consent" data-nosnippet>
+        <div class="container cookie-banner-inner">
+            <div class="cookie-banner-info">
+                <i class="bi bi-info-circle"></i>
+                <span data-i18n="cookieBannerText">我们使用可选的 Cookie 来保存主题、语言偏好与最近 5 条查询记录，以改善您在本网站上的体验（不用于广告或跨站追踪）。如果您拒绝可选 Cookie，则仅在当前会话内临时生效。您可以随时单击页面底部的“管理 Cookie”更改您的选择。</span>
+            </div>
+            <div class="cookie-banner-actions">
+                <button class="cookie-btn cc-btn cc-deny" id="cookieDeclineBtn" type="button" data-cookie-action="reject-all" data-i18n="cookieDecline">拒绝</button>
+                <button class="cookie-btn cookie-btn-primary cc-btn cc-allow" id="cookieAcceptBtn" type="button" data-cookie-action="accept-all" data-i18n="cookieAcceptAll">接受所有</button>
+                <button class="cookie-btn cc-btn cc-settings" id="cookieManageBtn" type="button" data-cookie-action="manage" data-i18n="manageCookies">管理 Cookie</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="cookie-modal-backdrop" id="cookieModal" role="dialog" aria-modal="true" aria-label="Manage Cookie Preferences" data-nosnippet>
+        <div class="cookie-modal">
+            <div class="cookie-modal-header">
+                <h3 class="cookie-modal-title" data-i18n="cookieModalTitle">管理 Cookie 偏好</h3>
+                <button class="cookie-modal-close" id="cookieModalClose" type="button" aria-label="关闭">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="cookie-modal-body">
+                <div class="cookie-option">
+                    <div>
+                        <div class="cookie-option-title" data-i18n="cookieOptNecTitle">必要功能</div>
+                        <div class="cookie-option-desc" data-i18n="cookieOptNecDesc">用于保障域名查询、页面导航与基础交互正常运行。</div>
+                    </div>
+                    <label class="cookie-switch">
+                        <input type="checkbox" checked disabled>
+                        <span class="cookie-slider"></span>
+                    </label>
+                </div>
+                <div class="cookie-option">
+                    <div>
+                        <div class="cookie-option-title" data-i18n="cookieOptThemeTitle">主题偏好 Cookie（whois_theme）</div>
+                        <div class="cookie-option-desc" data-i18n="cookieOptThemeDesc">记住您选择的浅色或深色界面外观。</div>
+                    </div>
+                    <label class="cookie-switch">
+                        <input type="checkbox" id="consentThemeCheck" checked>
+                        <span class="cookie-slider"></span>
+                    </label>
+                </div>
+                <div class="cookie-option">
+                    <div>
+                        <div class="cookie-option-title" data-i18n="cookieOptLangTitle">语言偏好 Cookie（whois_lang）</div>
+                        <div class="cookie-option-desc" data-i18n="cookieOptLangDesc">记住您选择的界面显示语言（中文 / EN / 日本語 / 한국어）。</div>
+                    </div>
+                    <label class="cookie-switch">
+                        <input type="checkbox" id="consentLangCheck" checked>
+                        <span class="cookie-slider"></span>
+                    </label>
+                </div>
+                <div class="cookie-option">
+                    <div>
+                        <div class="cookie-option-title" data-i18n="cookieOptHistTitle">查询历史 Cookie（whois_recent_domains）</div>
+                        <div class="cookie-option-desc" data-i18n="cookieOptHistDesc">保存最近查询过的最多 5 个域名，方便快速回查。</div>
+                    </div>
+                    <label class="cookie-switch">
+                        <input type="checkbox" id="consentHistoryCheck" checked>
+                        <span class="cookie-slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div class="cookie-modal-footer">
+                <button class="cookie-btn" id="cookieModalDeclineAllBtn" type="button" data-i18n="cookieDeclineAll">全部拒绝</button>
+                <button class="cookie-btn" id="cookieSaveBtn" type="button" data-i18n="cookieSave">保存设置</button>
+                <button class="cookie-btn cookie-btn-primary" id="cookieModalAcceptAllBtn" type="button" data-i18n="cookieAcceptAll">接受所有</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        function copyUrl() {
-            navigator.clipboard.writeText("https://api.tiking.top/whois/v1/");
-            alert("API 基础接口链接已复制到剪贴板！");
+        const langDropdown = document.getElementById('langDropdown');
+        const langTrigger = document.getElementById('langTrigger');
+        const langMenu = document.getElementById('langMenu');
+        const langCurrentLabel = document.getElementById('langCurrentLabel');
+        const LANG_LABELS = { 'zh-CN': '中文', 'en': 'English', 'ja': '日本語', 'ko': '한국어' };
+        const themeToggle = document.getElementById('themeToggle');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navMenu = document.getElementById('navMenu');
+        const copyJsonBtn = document.getElementById('copyJsonBtn');
+        const jsonBlock = document.getElementById('json-block');
+
+        const I18N = {
+            'zh-CN': {
+                pageTitle: 'WHOIS 查询 API 文档',
+                brand: 'Whois 查询',
+                navHome: '首页',
+                navSource: '源码',
+                navDocs: 'API 文档',
+                navContact: '联系',
+                docTitle: 'WHOIS 域名信息查询 API',
+                docSubtitle: '数据来源于公开 Whois 信息，仅供参考。支持跨域请求 (CORS)，统一返回标准嵌套 JSON。',
+                secEndpoint: '接口基本信息',
+                copyUrl: '复制地址',
+                endpointNote: '支持 HTTPS 与跨域调用 (CORS)，可直接用于前端或服务端集成。',
+                secParams: '请求参数 (Query)',
+                thParam: '参数名',
+                thType: '类型',
+                thRequired: '必填',
+                thDefault: '默认值',
+                thDesc: '说明',
+                badgeReq: '必填',
+                badgeOpt: '可选',
+                paramDomainDesc: '需要查询的完整域名（例如：<code class="inline">example.com</code>，支持国际化/中文域名自动转 Punycode）',
+                paramRawDesc: '是否返回 WHOIS 完整原始文本。<code class="inline">1</code>=返回（默认），<code class="inline">0</code>=隐藏。',
+                secFields: '返回响应核心字段说明',
+                thNode1: '一级节点',
+                thNode2: '二级节点',
+                fStatus: '请求状态码：<code class="inline">1</code> 查询成功，<code class="inline">0</code> 输入有误或查询失败。',
+                fError: '当 <code class="inline">status</code> 为 <code class="inline">0</code> 时返回，提示具体失败原因。',
+                fDomain: '查询的完整域名。',
+                fSuffix: '域名的顶级后缀（如 <code class="inline">com</code>、<code class="inline">cn</code>）。',
+                fAvailable: '是否可注册：<code class="inline">1</code>=可注册，<code class="inline">0</code>=已被注册。',
+                fRaw: 'WHOIS 原始数据文本（多行字符串）。',
+                fRegistrar: '域名当前的所属注册商名称。',
+                fRegistrant: '注册人姓名（若开启隐私保护则为空）。',
+                fEmail: '注册人邮箱（若开启隐私保护则为空）。',
+                fServer: '提供 WHOIS 原始信息的顶级服务器地址。',
+                fCreation: '标准格式化域名创建时间（如：<code class="inline">1995-08-14 00:00:00</code>）。',
+                fExpiration: '标准格式化域名到期时间（如：<code class="inline">2027-08-13 00:00:00</code>）。',
+                fCreationDays: '该域名至今已经注册并持续的总天数。',
+                fValidDays: '距离域名到期所持有的剩余有效天数。',
+                fExpire: '当前是否已过期：<code class="inline">1</code>=已过期，<code class="inline">0</code>=未过期。',
+                fDomStatus: '域名当前的状态字符串数组集合。',
+                fNs: '域名正在权威生效中的 DNS 服务器列表数组。',
+                secHttp: 'HTTP 状态码与缓存限流说明',
+                thCode: '状态码',
+                thTrigger: '触发条件',
+                http200Cond: '查询成功 / 命中缓存',
+                http200Desc: '同域名结果默认缓存 <strong>300 秒</strong>，命中缓存直接返回且不消耗限流配额。',
+                http400Cond: '缺少或格式错误',
+                http400Desc: '请求头含 <code class="inline">Accept: application/json</code> 且缺少/无效域名时返回 JSON 错误；浏览器直接无参访问将 302 跳转至文档页。',
+                http429Cond: '请求过于频繁',
+                http429Desc: '未命中缓存的查询每 IP 限制 <strong>2 秒/次</strong>，超限返回 <code class="inline">status: 0</code>。',
+                curlTitle: 'CURL 调用示例',
+                jsonTitle: '成功响应 JSON 示例 (200 OK)',
+                copyShort: '复制',
+                copied: '已复制',
+                footerDisclaimer: '数据来源于公开 Whois 信息，仅供参考 · © 2026 皪澄_Tiking',
+                manageCookies: '管理 Cookie',
+                cookieBannerText: '我们使用可选的 Cookie 来保存主题、语言偏好与最近 5 条查询记录，以改善您在本网站上的体验（不用于广告或跨站追踪）。如果您拒绝可选 Cookie，则仅在当前会话内临时生效。您可以随时单击页面底部的“管理 Cookie”更改您的选择。',
+                cookieDecline: '拒绝',
+                cookieDeclineAll: '全部拒绝',
+                cookieModalTitle: '管理 Cookie 偏好',
+                cookieOptNecTitle: '必要功能',
+                cookieOptNecDesc: '用于保障域名查询、页面导航与基础交互正常运行。',
+                cookieOptThemeTitle: '主题偏好 Cookie（whois_theme）',
+                cookieOptThemeDesc: '记住您选择的浅色或深色界面外观。',
+                cookieOptLangTitle: '语言偏好 Cookie（whois_lang）',
+                cookieOptLangDesc: '记住您选择的界面显示语言（中文 / EN / 日本語 / 한국어）。',
+                cookieOptHistTitle: '查询历史 Cookie（whois_recent_domains）',
+                cookieOptHistDesc: '保存最近查询过的最多 5 个域名，方便快速回查。',
+                cookieSave: '保存设置',
+                cookieAcceptAll: '接受所有'
+            },
+            'en': {
+                pageTitle: 'WHOIS Lookup API Documentation',
+                brand: 'Whois Lookup',
+                navHome: 'Home',
+                navSource: 'Source',
+                navDocs: 'API Docs',
+                navContact: 'Contact',
+                docTitle: 'WHOIS Domain Lookup API',
+                docSubtitle: 'Data sourced from public Whois records, for reference only. Supports CORS with standardized nested JSON responses.',
+                secEndpoint: 'Endpoint Information',
+                copyUrl: 'Copy URL',
+                endpointNote: 'Supports HTTPS and CORS, ready for direct frontend or backend integration.',
+                secParams: 'Query Parameters',
+                thParam: 'Parameter',
+                thType: 'Type',
+                thRequired: 'Required',
+                thDefault: 'Default',
+                thDesc: 'Description',
+                badgeReq: 'Required',
+                badgeOpt: 'Optional',
+                paramDomainDesc: 'Full domain to query (e.g. <code class="inline">example.com</code>; IDN / Chinese domains are auto-converted to Punycode).',
+                paramRawDesc: 'Whether to include raw WHOIS text. <code class="inline">1</code>=Include (default), <code class="inline">0</code>=Omit.',
+                secFields: 'Response Fields',
+                thNode1: 'Top-Level',
+                thNode2: 'Nested Field',
+                fStatus: 'Status code: <code class="inline">1</code> success, <code class="inline">0</code> invalid input or query failed.',
+                fError: 'Returned when <code class="inline">status</code> is <code class="inline">0</code>, describing the error.',
+                fDomain: 'The queried full domain name.',
+                fSuffix: 'Top-level domain suffix (e.g. <code class="inline">com</code>, <code class="inline">cn</code>).',
+                fAvailable: 'Registration availability: <code class="inline">1</code>=Available, <code class="inline">0</code>=Registered.',
+                fRaw: 'Raw WHOIS text output (multi-line string).',
+                fRegistrar: 'Current domain registrar name.',
+                fRegistrant: 'Registrant name (empty if privacy-protected).',
+                fEmail: 'Registrant email (empty if privacy-protected).',
+                fServer: 'Authoritative WHOIS server hostname.',
+                fCreation: 'Formatted creation timestamp (e.g. <code class="inline">1995-08-14 00:00:00</code>).',
+                fExpiration: 'Formatted expiration timestamp (e.g. <code class="inline">2027-08-13 00:00:00</code>).',
+                fCreationDays: 'Total days since domain registration.',
+                fValidDays: 'Remaining days until expiration.',
+                fExpire: 'Expiration flag: <code class="inline">1</code>=Expired, <code class="inline">0</code>=Active.',
+                fDomStatus: 'Array of current EPP domain status codes.',
+                fNs: 'Array of authoritative DNS name servers.',
+                secHttp: 'HTTP Status Codes, Caching & Rate Limiting',
+                thCode: 'Status',
+                thTrigger: 'Condition',
+                http200Cond: 'Success / Cache Hit',
+                http200Desc: 'Results are cached for <strong>300s</strong>; cache hits return immediately without counting toward rate limits.',
+                http400Cond: 'Missing or Invalid Domain',
+                http400Desc: 'Returns JSON error when <code class="inline">Accept: application/json</code> is set; browser requests without parameters redirect (302) to docs.',
+                http429Cond: 'Rate Limit Exceeded',
+                http429Desc: 'Uncached queries are limited to <strong>1 request per 2s</strong> per IP, returning <code class="inline">status: 0</code>.',
+                curlTitle: 'cURL Example',
+                jsonTitle: 'Success Response JSON (200 OK)',
+                copyShort: 'Copy',
+                copied: 'Copied',
+                footerDisclaimer: 'Data from public Whois records, for reference only · © 2026 皪澄_Tiking',
+                manageCookies: 'Manage Cookies',
+                cookieBannerText: 'We use optional cookies to remember your theme, language preference, and up to 5 recent lookups to improve your experience (no ads or cross-site tracking). If you decline, preferences apply to the current session only. You can change your choice anytime via "Manage Cookies" at the bottom.',
+                cookieDecline: 'Decline',
+                cookieDeclineAll: 'Decline All',
+                cookieModalTitle: 'Manage Cookie Preferences',
+                cookieOptNecTitle: 'Essential',
+                cookieOptNecDesc: 'Required for domain lookup, navigation, and core interactive features.',
+                cookieOptThemeTitle: 'Theme Cookie (whois_theme)',
+                cookieOptThemeDesc: 'Remembers your light or dark appearance preference.',
+                cookieOptLangTitle: 'Language Cookie (whois_lang)',
+                cookieOptLangDesc: 'Remembers your selected display language (中文 / EN / 日本語 / 한국어).',
+                cookieOptHistTitle: 'Search History Cookie (whois_recent_domains)',
+                cookieOptHistDesc: 'Saves up to 5 recently queried domains for quick access.',
+                cookieSave: 'Save Settings',
+                cookieAcceptAll: 'Accept All'
+            },
+            'ja': {
+                pageTitle: 'WHOIS 検索 API ドキュメント',
+                brand: 'Whois 検索',
+                navHome: 'ホーム',
+                navSource: 'ソース',
+                navDocs: 'API ドキュメント',
+                navContact: 'お問い合わせ',
+                docTitle: 'WHOIS ドメイン情報検索 API',
+                docSubtitle: '公開 Whois 情報に基づく参考データです。CORS に対応し、標準化された JSON 形式で返却します。',
+                secEndpoint: 'エンドポイント基本情報',
+                copyUrl: 'URL をコピー',
+                endpointNote: 'HTTPS と CORS に対応しており、フロントエンドやサーバーから直接利用できます。',
+                secParams: 'クエリパラメータ (Query)',
+                thParam: 'パラメータ名',
+                thType: '型',
+                thRequired: '必須',
+                thDefault: '初期値',
+                thDesc: '説明',
+                badgeReq: '必須',
+                badgeOpt: '任意',
+                paramDomainDesc: '検索するドメイン名（例：<code class="inline">example.com</code>。国際化ドメインは自動で Punycode 変換されます）',
+                paramRawDesc: '生の WHOIS テキストを含めるか。<code class="inline">1</code>=返す（初期値）、<code class="inline">0</code>=非表示。',
+                secFields: 'レスポンスフィールド説明',
+                thNode1: '第1階層',
+                thNode2: '第2階層',
+                fStatus: 'ステータスコード：<code class="inline">1</code> 成功、<code class="inline">0</code> 入力エラーまたは失敗。',
+                fError: '<code class="inline">status</code> が <code class="inline">0</code> の場合に返却されるエラー詳細。',
+                fDomain: '検索されたドメイン名。',
+                fSuffix: 'トップレベルドメイン（例：<code class="inline">com</code>、<code class="inline">cn</code>）。',
+                fAvailable: '登録可否：<code class="inline">1</code>=登録可能、<code class="inline">0</code>=登録済み。',
+                fRaw: '生の WHOIS テキスト（複数行文字列）。',
+                fRegistrar: '現在のレジストラ名。',
+                fRegistrant: '登録者名（プライバシー保護時は空）。',
+                fEmail: '登録者メール（プライバシー保護時は空）。',
+                fServer: '情報元の WHOIS サーバーアドレス。',
+                fCreation: '登録日時（例：<code class="inline">1995-08-14 00:00:00</code>）。',
+                fExpiration: '有効期限（例：<code class="inline">2027-08-13 00:00:00</code>）。',
+                fCreationDays: '登録からの経過日数。',
+                fValidDays: '有効期限までの残存日数。',
+                fExpire: '期限切れフラグ：<code class="inline">1</code>=期限切れ、<code class="inline">0</code>=有効。',
+                fDomStatus: 'ドメインの EPP ステータス配列。',
+                fNs: '権威 DNS サーバーの配列。',
+                secHttp: 'HTTP ステータスとキャッシュ・レート制限',
+                thCode: 'ステータス',
+                thTrigger: '発生条件',
+                http200Cond: '成功 / キャッシュヒット',
+                http200Desc: '結果は <strong>300 秒</strong> キャッシュされ、キャッシュヒット時はレート制限を消費しません。',
+                http400Cond: 'パラメータ不足・不正',
+                http400Desc: '<code class="inline">Accept: application/json</code> 指定時は JSON エラーを返却。ブラウザの無指定アクセスはドキュメントへ 302 リダイレクトします。',
+                http429Cond: 'リクエスト過多',
+                http429Desc: '未キャッシュ時は IP ごとに <strong>2 秒/回</strong> に制限され、超過時は <code class="inline">status: 0</code> を返します。',
+                curlTitle: 'CURL 実行例',
+                jsonTitle: '成功レスポンス JSON 例 (200 OK)',
+                copyShort: 'コピー',
+                copied: 'コピー済み',
+                footerDisclaimer: '公開 Whois 情報に基づく参考データです · © 2026 皪澄_Tiking',
+                manageCookies: 'Cookie 設定',
+                cookieBannerText: '当サイトでは、テーマ・言語設定および直近 5 件の検索履歴を保存するために任意の Cookie を使用します（広告やトラッキングには使用しません）。拒否した場合、設定は現在のセッションのみ有効になります。ページ下部の「Cookie 設定」からいつでも変更できます。',
+                cookieDecline: '拒否',
+                cookieDeclineAll: 'すべて拒否',
+                cookieModalTitle: 'Cookie 設定の管理',
+                cookieOptNecTitle: '必須機能',
+                cookieOptNecDesc: 'ドメイン検索、ナビゲーション、基本操作の動作に必要です。',
+                cookieOptThemeTitle: 'テーマ Cookie（whois_theme）',
+                cookieOptThemeDesc: 'ライト / ダークモードの表示設定を記憶します。',
+                cookieOptLangTitle: '言語 Cookie（whois_lang）',
+                cookieOptLangDesc: '選択した表示言語（中文 / EN / 日本語 / 한국어）を記憶します。',
+                cookieOptHistTitle: '検索履歴 Cookie（whois_recent_domains）',
+                cookieOptHistDesc: '最近検索したドメインを最大 5 件まで保存します。',
+                cookieSave: '設定を保存',
+                cookieAcceptAll: 'すべて同意'
+            },
+            'ko': {
+                pageTitle: 'WHOIS 조회 API 문서',
+                brand: 'Whois 조회',
+                navHome: '홈',
+                navSource: '소스',
+                navDocs: 'API 문서',
+                navContact: '문의',
+                docTitle: 'WHOIS 도메인 정보 조회 API',
+                docSubtitle: '공개 Whois 정보 기반 참고용 데이터입니다. CORS를 지원하며 표준 중첩 JSON 형식으로 응답합니다.',
+                secEndpoint: '엔드포인트 기본 정보',
+                copyUrl: '주소 복사',
+                endpointNote: 'HTTPS 및 CORS를 지원하여 프론트엔드와 백엔드에서 바로 연동할 수 있습니다.',
+                secParams: '요청 파라미터 (Query)',
+                thParam: '파라미터',
+                thType: '타입',
+                thRequired: '필수',
+                thDefault: '기본값',
+                thDesc: '설명',
+                badgeReq: '필수',
+                badgeOpt: '선택',
+                paramDomainDesc: '조회할 전체 도메인 (예: <code class="inline">example.com</code>, 다국어/한글 도메인은 Punycode로 자동 변환됨)',
+                paramRawDesc: '원본 WHOIS 텍스트 포함 여부. <code class="inline">1</code>=포함(기본값), <code class="inline">0</code>=숨김.',
+                secFields: '응답 핵심 필드 설명',
+                thNode1: '1차 노드',
+                thNode2: '2차 노드',
+                fStatus: '상태 코드: <code class="inline">1</code> 조회 성공, <code class="inline">0</code> 입력 오류 또는 실패.',
+                fError: '<code class="inline">status</code>가 <code class="inline">0</code>일 때 반환되는 실패 사유.',
+                fDomain: '조회된 전체 도메인 이름.',
+                fSuffix: '최상위 도메인 접미사 (예: <code class="inline">com</code>, <code class="inline">cn</code>).',
+                fAvailable: '등록 가능 여부: <code class="inline">1</code>=등록 가능, <code class="inline">0</code>=등록됨.',
+                fRaw: 'WHOIS 원본 데이터 텍스트(여러 줄 문자열).',
+                fRegistrar: '현재 도메인 등록기관 이름.',
+                fRegistrant: '등록자 이름(프라이버시 보호 시 빈 값).',
+                fEmail: '등록자 이메일(프라이버시 보호 시 빈 값).',
+                fServer: '원본 정보를 제공하는 WHOIS 서버 주소.',
+                fCreation: '도메인 생성 시간 (예: <code class="inline">1995-08-14 00:00:00</code>).',
+                fExpiration: '도메인 만료 시간 (예: <code class="inline">2027-08-13 00:00:00</code>).',
+                fCreationDays: '도메인 등록 후 경과한 총 일수.',
+                fValidDays: '만료일까지 남은 유효 일수.',
+                fExpire: '만료 여부: <code class="inline">1</code>=만료됨, <code class="inline">0</code>=유효함.',
+                fDomStatus: '현재 도메인 상태 문자열 배열.',
+                fNs: '권한 있는 DNS 네임서버 목록 배열.',
+                secHttp: 'HTTP 상태 코드 및 캐시·호출 제한',
+                thCode: '상태 코드',
+                thTrigger: '발생 조건',
+                http200Cond: '조회 성공 / 캐시 적중',
+                http200Desc: '결과는 기본 <strong>300초</strong> 캐시되며 캐시 적중 시 호출 제한이 차감되지 않습니다.',
+                http400Cond: '파라미터 누락 또는 형식 오류',
+                http400Desc: '<code class="inline">Accept: application/json</code> 헤더 포함 시 JSON 오류 반환; 파라미터 없는 브라우저 접속은 문서 페이지로 302 리다이렉트.',
+                http429Cond: '요청 횟수 초과',
+                http429Desc: '캐시 미적중 조회는 IP당 <strong>2초에 1회</strong>로 제한되며 초과 시 <code class="inline">status: 0</code> 반환.',
+                curlTitle: 'CURL 호출 예시',
+                jsonTitle: '성공 응답 JSON 예시 (200 OK)',
+                copyShort: '복사',
+                copied: '복사됨',
+                footerDisclaimer: '공개 Whois 정보 기반 참고용 데이터입니다 · © 2026 皪澄_Tiking',
+                manageCookies: 'Cookie 설정',
+                cookieBannerText: '본 사이트는 테마, 언어 설정 및 최근 5개 조회 기록을 저장하기 위해 선택적 Cookie를 사용합니다(광고 또는 추적에 사용하지 않음). 거부할 경우 현재 세션 동안만 임시 적용되며, 페이지 하단의 "Cookie 설정"에서 언제든지 변경할 수 있습니다.',
+                cookieDecline: '거부',
+                cookieDeclineAll: '모두 거부',
+                cookieModalTitle: 'Cookie 환경설정 관리',
+                cookieOptNecTitle: '필수 기능',
+                cookieOptNecDesc: '도메인 조회, 페이지 탐색 및 기본 상호작용에 필요합니다.',
+                cookieOptThemeTitle: '테마 Cookie (whois_theme)',
+                cookieOptThemeDesc: '선택한 라이트 또는 다크 화면 모드를 기억합니다.',
+                cookieOptLangTitle: '언어 Cookie (whois_lang)',
+                cookieOptLangDesc: '선택한 표시 언어(中文 / EN / 日本語 / 한국어)를 기억합니다.',
+                cookieOptHistTitle: '검색 기록 Cookie (whois_recent_domains)',
+                cookieOptHistDesc: '최근 조회한 도메인을 최대 5개까지 저장합니다.',
+                cookieSave: '설정 저장',
+                cookieAcceptAll: '모두 동의'
+            }
+        };
+
+        let currentLang = 'zh-CN';
+
+        function t(key) {
+            return (I18N[currentLang] && I18N[currentLang][key]) || I18N['zh-CN'][key] || key;
         }
+
+        function detectDefaultLang() {
+            const nav = (navigator.language || 'zh-CN').toLowerCase();
+            if (nav.startsWith('ja')) return 'ja';
+            if (nav.startsWith('ko')) return 'ko';
+            if (nav.startsWith('en')) return 'en';
+            return 'zh-CN';
+        }
+
+        const HTML_KEYS = new Set([
+            'paramDomainDesc', 'paramRawDesc', 'fStatus', 'fError', 'fSuffix',
+            'fAvailable', 'fCreation', 'fExpiration', 'fExpire',
+            'http200Desc', 'http400Desc', 'http429Desc'
+        ]);
+
+        function applyLanguage(lang) {
+            currentLang = I18N[lang] ? lang : 'zh-CN';
+            document.documentElement.lang = currentLang;
+            document.title = t('pageTitle');
+            langCurrentLabel.textContent = LANG_LABELS[currentLang] || '中文';
+            langMenu.querySelectorAll('.lang-option').forEach(opt => {
+                opt.classList.toggle('active', opt.dataset.lang === currentLang);
+            });
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (HTML_KEYS.has(key)) {
+                    el.innerHTML = t(key);
+                } else {
+                    el.textContent = t(key);
+                }
+            });
+        }
+
+        mobileMenuBtn.addEventListener('click', () => {
+            navMenu.classList.toggle('open');
+        });
+
+        function getCookie(name) {
+            const prefix = `${encodeURIComponent(name)}=`;
+            const parts = document.cookie ? document.cookie.split('; ') : [];
+            for (const part of parts) {
+                if (part.startsWith(prefix)) {
+                    return decodeURIComponent(part.slice(prefix.length));
+                }
+            }
+            return null;
+        }
+
+        function setCookie(name, value, maxAgeSeconds = 31536000) {
+            const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+            document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; path=/; max-age=${maxAgeSeconds}; SameSite=Lax${secureFlag}`;
+        }
+
+        function deleteCookie(name) {
+            const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
+            document.cookie = `${encodeURIComponent(name)}=; path=/; max-age=0; SameSite=Lax${secureFlag}`;
+        }
+
+        function getCookieConsent() {
+            const raw = getCookie('whois_cookie_consent');
+            if (!raw) return null;
+            if (raw === 'accepted') return { theme: true, lang: true, history: true };
+            try {
+                const parsed = JSON.parse(raw);
+                return {
+                    theme: !!parsed.theme,
+                    lang: parsed.lang !== undefined ? !!parsed.lang : !!parsed.theme,
+                    history: !!parsed.history
+                };
+            } catch {
+                return null;
+            }
+        }
+
+        function hasThemeConsent() {
+            const c = getCookieConsent();
+            return !!(c && c.theme);
+        }
+
+        function hasLangConsent() {
+            const c = getCookieConsent();
+            return !!(c && c.lang);
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            themeToggle.innerHTML = theme === 'dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon"></i>';
+        }
+
+        (function initApp() {
+            const savedLang = hasLangConsent() ? getCookie('whois_lang') : null;
+            applyLanguage(savedLang || detectDefaultLang());
+
+            const savedTheme = hasThemeConsent() ? getCookie('whois_theme') : null;
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
+        })();
+
+        langTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = langDropdown.classList.toggle('open');
+            langTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        langMenu.addEventListener('click', (e) => {
+            const opt = e.target.closest('.lang-option');
+            if (!opt) return;
+            const nextLang = opt.dataset.lang;
+            if (hasLangConsent()) {
+                setCookie('whois_lang', nextLang, 31536000);
+            }
+            applyLanguage(nextLang);
+            langDropdown.classList.remove('open');
+            langTrigger.setAttribute('aria-expanded', 'false');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!langDropdown.contains(e.target)) {
+                langDropdown.classList.remove('open');
+                langTrigger.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        (function initCookieBanner() {
+            const banner = document.getElementById('cookieBanner');
+            const acceptBtn = document.getElementById('cookieAcceptBtn');
+            const declineBtn = document.getElementById('cookieDeclineBtn');
+            const manageBtn = document.getElementById('cookieManageBtn');
+            const footerManageBtn = document.getElementById('footerManageCookieBtn');
+            const modal = document.getElementById('cookieModal');
+            const modalClose = document.getElementById('cookieModalClose');
+            const consentThemeCheck = document.getElementById('consentThemeCheck');
+            const consentLangCheck = document.getElementById('consentLangCheck');
+            const consentHistoryCheck = document.getElementById('consentHistoryCheck');
+            const saveBtn = document.getElementById('cookieSaveBtn');
+            const modalAcceptAllBtn = document.getElementById('cookieModalAcceptAllBtn');
+            const modalDeclineAllBtn = document.getElementById('cookieModalDeclineAllBtn');
+            if (!banner) return;
+
+            const consent = getCookieConsent();
+            let isDeclined = false;
+            try { isDeclined = sessionStorage.getItem('whois_cookie_consent') === 'declined'; } catch {}
+
+            if (!consent && !isDeclined) {
+                banner.style.display = 'block';
+            }
+
+            function applyConsent(themeAllowed, langAllowed, historyAllowed) {
+                if (!themeAllowed && !langAllowed && !historyAllowed) {
+                    deleteCookie('whois_cookie_consent');
+                    deleteCookie('whois_theme');
+                    deleteCookie('whois_lang');
+                    deleteCookie('whois_recent_domains');
+                    try { sessionStorage.setItem('whois_cookie_consent', 'declined'); } catch {}
+                } else {
+                    setCookie('whois_cookie_consent', JSON.stringify({ theme: themeAllowed, lang: langAllowed, history: historyAllowed }), 31536000);
+                    try { sessionStorage.removeItem('whois_cookie_consent'); } catch {}
+                    if (themeAllowed) {
+                        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+                        setCookie('whois_theme', currentTheme, 31536000);
+                    } else {
+                        deleteCookie('whois_theme');
+                    }
+                    if (langAllowed) {
+                        setCookie('whois_lang', currentLang, 31536000);
+                    } else {
+                        deleteCookie('whois_lang');
+                    }
+                    if (!historyAllowed) {
+                        deleteCookie('whois_recent_domains');
+                    }
+                }
+                banner.style.display = 'none';
+                modal.style.display = 'none';
+            }
+
+            function openModal() {
+                const current = getCookieConsent();
+                let declined = false;
+                try { declined = sessionStorage.getItem('whois_cookie_consent') === 'declined'; } catch {}
+                consentThemeCheck.checked = current ? current.theme : !declined;
+                consentLangCheck.checked = current ? current.lang : !declined;
+                consentHistoryCheck.checked = current ? current.history : !declined;
+                modal.style.display = 'flex';
+            }
+
+            acceptBtn.addEventListener('click', () => applyConsent(true, true, true));
+            declineBtn.addEventListener('click', () => applyConsent(false, false, false));
+            manageBtn.addEventListener('click', openModal);
+            footerManageBtn.addEventListener('click', openModal);
+            modalClose.addEventListener('click', () => { modal.style.display = 'none'; });
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.style.display = 'none';
+            });
+            saveBtn.addEventListener('click', () => applyConsent(consentThemeCheck.checked, consentLangCheck.checked, consentHistoryCheck.checked));
+            modalAcceptAllBtn.addEventListener('click', () => applyConsent(true, true, true));
+            modalDeclineAllBtn.addEventListener('click', () => applyConsent(false, false, false));
+        })();
+
+        themeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            if (hasThemeConsent()) {
+                setCookie('whois_theme', next, 31536000);
+            }
+            applyTheme(next);
+        });
+
+        function flashCopyState(btn) {
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = `<i class="bi bi-check2"></i><span>${t('copied')}</span>`;
+            setTimeout(() => {
+                btn.innerHTML = originalHtml;
+            }, 1500);
+        }
+
+        document.querySelectorAll('[data-copy]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                navigator.clipboard.writeText(btn.dataset.copy).then(() => flashCopyState(btn));
+            });
+        });
+
+        copyJsonBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(jsonBlock.textContent).then(() => flashCopyState(copyJsonBtn));
+        });
     </script>
 </body>
 </html>
